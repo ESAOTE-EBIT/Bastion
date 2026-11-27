@@ -79,16 +79,30 @@ else
 fi
  
 # ==========================
-# Immagine cloud
+# Download immagine cloud
 # ==========================
 export OS_IMAGE="noble-server-cloudimg-amd64.img"
 export OS_URL="https://cloud-images.ubuntu.com/noble/current/$OS_IMAGE"
- 
+
 cd /tmp || exit 1
- 
-wget "$OS_URL"
- 
-apt install -y libguestfs-tools
+
+echo "Download immagine Ubuntu Cloud..."
+
+if ! wget -O "/tmp/$OS_IMAGE" "$OS_URL"; then
+    echo "ERRORE: impossibile scaricare l'immagine Ubuntu Cloud."
+    echo "Verificare la connessione Internet e la configurazione del proxy."
+    rm -f "/tmp/$OS_IMAGE"
+    exit 1
+fi
+
+# Verifico che il file sia stato scaricato correttamente
+if [ ! -s "/tmp/$OS_IMAGE" ]; then
+    echo "ERRORE: immagine Ubuntu Cloud non valida o vuota."
+    rm -f "/tmp/$OS_IMAGE"
+    exit 1
+fi
+
+echo "Download completato correttamente."
  
 # ==========================
 # Customizzazione immagine base
